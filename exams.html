@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIOLOGY TRIAL TEST - BY SIR KONTEVI</title>
+    <!-- Include Face-API.js for Browser-Based Face & Head Tracking -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #e0f2fe;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+
+        /* Screen Management */
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        /* Cards & Containers */
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            margin: 30px auto;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        .card input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border: 2px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+
+        /* Header & Sticky Bar */
+        .timer-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 1000;
+            background: #0284c7;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        header {
+            text-align: center;
+            background: #0369a1;
+            color: #ffffff;
+            padding: 25px 0;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        h1 { margin: 0; font-size: 2.2em; }
+        h2 { margin: 5px 0 0 0; font-weight: 300; font-size: 1.3em; }
+
+        .section-title {
+            background: #1e40af;
+            color: #ffffff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-top: 30px;
+            margin-bottom: 15px;
+        }
+
+        /* --- SPLIT-SCREEN/MULTI-WINDOW WARNING OVERLAY --- */
+        #split-screen-warning {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(127, 29, 29, 0.98);
+            color: white;
+            z-index: 999999;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            backdrop-filter: blur(10px);
+        }
+
+        #split-screen-warning.active {
+            display: flex;
+            animation: pulseBg 1s infinite alternate;
+        }
+
+        @keyframes pulseBg {
+            0% { background: rgba(127, 29, 29, 0.98); }
+            100% { background: rgba(185, 28, 28, 0.98); }
+        }
+
+        .warning-box {
+            background: #0f172a;
+            border: 4px solid #ef4444;
+            padding: 40px;
+            border-radius: 16px;
+            max-width: 550px;
+            box-shadow: 0 0 30px #ef4444;
+        }
+
+        .warning-icon {
+            font-size: 4em;
+            margin-bottom: 10px;
+        }
+
+        .warning-title {
+            font-size: 2em;
+            color: #ef4444;
+            font-weight: 800;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .warning-text {
+            font-size: 1.2em;
+            line-height: 1.5;
+            color: #f8fafc;
+            margin-bottom: 25px;
+        }
+
+        /* --- GLOWING NEON CYBER-BOT STYLING (GPU ACCELERATED) --- */
+        #floating-ai-bot {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 25px;
+            z-index: 9999;
+            text-align: center;
+            transform: translateZ(0);
+            will-change: transform;
+        }
+
+        .speech-bubble {
+            position: absolute;
+            top: -45px;
+            right: -10px;
+            background: #ffffff;
+            color: #0369a1;
+            border: 2px solid #06b6d4;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .speech-bubble.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            right: 45px;
+            border-width: 8px 8px 0;
+            border-style: solid;
+            border-color: #06b6d4 transparent;
+            display: block;
+            width: 0;
+            transition: border-color 0.2s ease;
+        }
+
+        .cyber-head {
+            width: 85px;
+            height: 75px;
+            background: #0f172a;
+            border: 3px solid #06b6d4;
+            border-radius: 20px;
+            box-shadow: 0 0 15px #06b6d4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            transform: translateZ(0);
+            will-change: border-color, box-shadow;
+            transition: border-color 0.2s linear, box-shadow 0.2s linear;
+        }
+
+        .cyber-antenna {
+            position: absolute;
+            top: -14px;
+            width: 4px;
+            height: 12px;
+            background: #06b6d4;
+            border-radius: 2px;
+            transition: background 0.2s ease;
+        }
+
+        .cyber-antenna::before {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: -4px;
+            width: 12px;
+            height: 12px;
+            background: #38bdf8;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #38bdf8;
+            transition: background 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .cyber-visor {
+            width: 58px;
+            height: 24px;
+            background: #0284c7;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 6px;
+            transition: background 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .eye-socket {
+            width: 14px;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .cyber-eye {
+            width: 8px;
+            height: 8px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ffffff;
+            position: absolute;
+            transition: transform 0.05s linear, background 0.2s ease, box-shadow 0.2s ease;
+            will-change: transform;
+        }
+
+        .cyber-mouth {
+            width: 22px;
+            height: 6px;
+            border-bottom: 3px solid #06b6d4;
+            border-radius: 0 0 10px 10px;
+            transition: all 0.2s ease;
+            background: transparent;
+        }
+
+        .cyber-mouth.speaking {
+            animation: lipSync 0.22s infinite alternate ease-in-out;
+            background: #06b6d4;
+            border-radius: 8px;
+            border: none;
+        }
+
+        @keyframes lipSync {
+            0% { height: 3px; width: 18px; }
+            50% { height: 10px; width: 22px; }
+            100% { height: 5px; width: 14px; }
+        }
+
+        /* CYBER-BOT ANGRY STATE */
+        #floating-ai-bot.angry .cyber-head {
+            border-color: #ef4444;
+            box-shadow: 0 0 20px #ef4444;
+        }
+
+        #floating-ai-bot.angry .cyber-antenna { background: #ef4444; }
+        #floating-ai-bot.angry .cyber-antenna::before { background: #f87171; box-shadow: 0 0 10px #f87171; }
+        #floating-ai-bot.angry .cyber-visor { background: #7f1d1d; }
+        #floating-ai-bot.angry .cyber-eye { background: #f87171; box-shadow: 0 0 10px #f87171; }
+        #floating-ai-bot.angry .cyber-mouth { border-bottom: none; border-top: 3px solid #ef4444; border-radius: 10px 10px 0 0; margin-top: 4px; }
+        #floating-ai-bot.angry .cyber-mouth.speaking { background: #ef4444; border: none; }
+        #floating-ai-bot.angry .speech-bubble { color: #dc2626; border-color: #ef4444; }
+        #floating-ai-bot.angry .speech-bubble::after { border-color: #ef4444 transparent; }
+
+        /* Question Layout */
+        .question {
+            background: #ffffff;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid #cbd5e1;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+        .question p { font-weight: 600; margin-top: 0; color: #1e3a8a; font-size: 1.05em; }
+        .options { list-style-type: none; padding-left: 0; }
+        .options li { margin-bottom: 8px; }
+        .options label { cursor: pointer; display: block; padding: 8px 12px; border-radius: 4px; transition: background 0.2s; }
+        .options label:hover { background: #f0f9ff; }
+
+        /* Analytics Grid */
+        .analytics-grid { display: flex; gap: 15px; margin-bottom: 20px; }
+        .analytic-box { flex: 1; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; text-align: center; }
+        .analytic-box h4 { margin: 0; font-size: 0.9em; color: #64748b; }
+        .analytic-box div { font-size: 1.5em; font-weight: bold; color: #0284c7; margin-top: 5px; }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            width: 100%;
+            background: #2563eb;
+            color: white;
+            padding: 14px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .btn-secondary { background: #475569; }
+        .btn-secondary:hover { background: #334155; }
+        .btn-success { background: #16a34a; }
+        .btn-success:hover { background: #15803d; }
+        .btn-danger { background: #dc2626; }
+        .btn-danger:hover { background: #b91c1c; }
+
+        /* Results & Dashboard */
+        .score-headline { font-size: 2.2em; color: #16a34a; font-weight: bold; margin: 15px 0 5px 0; }
+        .percentage-badge {
+            display: inline-block;
+            background: #22c55e;
+            color: white;
+            font-size: 1.8em;
+            font-weight: bold;
+            padding: 8px 25px;
+            border-radius: 50px;
+            margin: 10px 0 20px 0;
+            box-shadow: 0 4px 10px rgba(34, 197, 94, 0.4);
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; }
+        th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; vertical-align: middle; }
+        th { background: #0369a1; color: white; }
+        .student-thumb { width: 45px; height: 45px; border-radius: 50%; object-fit: cover; border: 2px solid #0284c7; }
+
+        /* Webcam Feed Preview */
+        #cam-preview-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 120px;
+            height: 90px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #0284c7;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 999;
+            background: #000;
+        }
+        #webcam-video { width: 100%; height: 100%; object-fit: cover; }
+        #snapshot-canvas { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- CRITICAL SPLIT SCREEN WARNING OVERLAY -->
+    <div id="split-screen-warning">
+        <div class="warning-box">
+            <div class="warning-icon">🚨🚫</div>
+            <div class="warning-title">SPLIT-SCREEN / MULTI-WINDOW DETECTED!</div>
+            <div class="warning-text">
+                <strong>WARNING:</strong> You are attempting to take the test in a split-screen or minimized window!<br><br>
+                Please <strong>CLOSE ALL OTHER APPS AND MAXIMIZE THIS WINDOW IMMEDIATELY</strong>.<br>
+                Continued split-screen usage will result in an <strong>AUTOMATIC TEST CANCELLATION & ZERO SCORE</strong>.
+            </div>
+            <button class="btn btn-danger" onclick="attemptMaximizeScreen()">I HAVE CLOSED OTHER SCREENS (MAXIMIZE)</button>
+        </div>
+    </div>
+
+    <!-- On-Screen Camera Monitor -->
+    <div id="cam-preview-container">
+        <video id="webcam-video" width="320" height="240" autoplay playsinline muted></video>
+    </div>
+    <canvas id="snapshot-canvas" width="320" height="240"></canvas>
+
+    <!-- GLOWING NEON CYBER-BOT ELEMENT -->
+    <div id="floating-ai-bot">
+        <div id="speech-bubble" class="speech-bubble">Eyes on the test! 💪</div>
+        <div class="cyber-head">
+            <div class="cyber-antenna"></div>
+            <div class="cyber-visor">
+                <div class="eye-socket"><div class="cyber-eye" id="eye-left"></div></div>
+                <div class="eye-socket"><div class="cyber-eye" id="eye-right"></div></div>
+            </div>
+            <div class="cyber-mouth" id="cyber-mouth"></div>
+        </div>
+    </div>
+
+    <!-- SCREEN 1: LOGIN -->
+    <div id="login-screen" class="screen active">
+        <div class="card">
+            <h1>BIOLOGY TRIAL TEST</h1>
+            <h3>BY SIR SAMUEL</h3>
+            <p id="model-status-text" style="color:#0284c7; font-weight:bold;">Loading AI Vision Models... Please wait.</p>
+            <input type="text" id="student-name-input" placeholder="Enter Full Name..." required>
+            <button class="btn" id="start-btn" onclick="startTest()" disabled>Take Test</button>
+            <button class="btn btn-secondary" onclick="showTeacherDashboard()" style="margin-top: 10px;">Teacher Dashboard</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: EXAM SCREEN -->
+    <div id="exam-screen" class="screen">
+        <div class="timer-bar">
+            <span>👤 Candidate: <span id="display-student-name"></span></span>
+            <span>⚠️ Warnings: <span id="warning-count-display">0</span></span>
+            <span>⏱️ Time Remaining: <span id="timer-display">00:15:00</span></span>
+        </div>
+
+        <header>
+            <h1>BIOLOGY TRIAL TEST</h1>
+            <h2>SECTION 2: CYTOLOGY (DNA & RNA)</h2>
+        </header>
+
+        <form id="test-form">
+            <div class="section-title"><h2>SECTION A: Multiple Choice Questions (30 Questions)</h2></div>
+            <div id="questions-wrapper"></div>
+            <button type="button" id="submit-btn" class="btn" onclick="submitTest()">Submit Test</button>
+        </form>
+    </div>
+
+    <!-- SCREEN 3: RESULTS SCREEN -->
+    <div id="results-screen" class="screen">
+        <div class="card">
+            <h1>🎉 CONGRATULATIONS! 🎉</h1>
+            <p style="font-size: 1.2em; margin-bottom: 0;">WELL DONE, <strong id="result-student-name"></strong>!</p>
+            
+            <div class="score-headline" id="score-display">30 / 30</div>
+            <div class="percentage-badge" id="percentage-display">100%</div>
+            <p id="deduction-notice" style="color: #dc2626; font-weight: bold;"></p>
+
+            <button class="btn btn-secondary" onclick="resetToLogin()">Finish & Log Out</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: TEACHER DASHBOARD -->
+    <div id="teacher-screen" class="screen">
+        <div class="card" style="max-width: 950px;">
+            <h2>Teacher / Admin Dashboard</h2>
+
+            <div class="analytics-grid">
+                <div class="analytic-box">
+                    <h4>Total Candidates</h4>
+                    <div id="total-candidates-val">0</div>
+                </div>
+                <div class="analytic-box">
+                    <h4>Class Average</h4>
+                    <div id="class-avg-val">0%</div>
+                </div>
+                <div class="analytic-box">
+                    <h4>Highest Score</h4>
+                    <div id="highest-score-val">0 / 30</div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Student Name</th>
+                        <th>Warnings</th>
+                        <th>Deductions</th>
+                        <th>Final Score</th>
+                        <th>Percentage</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="results-table-body"></tbody>
+            </table>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-success" onclick="exportToCSV()">📄 Export to CSV</button>
+                <button class="btn btn-danger" onclick="clearDashboardData()">🗑️ Clear Submissions</button>
+                <button class="btn btn-secondary" onclick="resetToLogin()">Back to Main Screen</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // FULL 30-QUESTION BIOLOGY TEST BANK (CLEAN QUESTION TEXTS)
+        const rawQuestionsData = [
+            { id: "q1", q: "Which nitrogenous base is found in RNA but NOT in DNA?", options: ["A. Adenine", "B. Thymine", "C. Uracil", "D. Guanine"], ans: "C" },
+            { id: "q2", q: "What pentose sugar is present in DNA?", options: ["A. Ribose", "B. Deoxyribose", "C. Glucose", "D. Fructose"], ans: "B" },
+            { id: "q3", q: "The structural model of DNA proposed by Watson and Crick is a:", options: ["A. Single helix", "B. Triple strand", "C. Double helix", "D. Branched polymer"], ans: "C" },
+            { id: "q4", q: "Which bond holds complementary nitrogenous bases together across strands?", options: ["A. Peptide bond", "B. Hydrogen bond", "C. Phosphodiester bond", "D. Ionic bond"], ans: "B" },
+            { id: "q5", q: "The bond connecting adjacent nucleotides along a single strand is a:", options: ["A. Phosphodiester bond", "B. Hydrogen bond", "C. Peptide bond", "D. Glycosidic bond"], ans: "A" },
+            { id: "q6", q: "Where does transcription primarily occur in eukaryotic cells?", options: ["A. Cytoplasm", "B. Ribosome", "C. Nucleus", "D. Endoplasmic Reticulum"], ans: "C" },
+            { id: "q7", q: "Which enzyme is responsible for synthesizing mRNA during transcription?", options: ["A. DNA Polymerase", "B. RNA Polymerase", "C. DNA Ligase", "D. Helicase"], ans: "B" },
+            { id: "q8", q: "What is the main function of transfer RNA (tRNA)?", options: ["A. Carry genetic code from nucleus to cytoplasm", "B. Deliver specific amino acids to the ribosome", "C. Form structural subunits of ribosomes", "D. Unwind the double helix"], ans: "B" },
+            { id: "q9", q: "A sequence of three nitrogenous bases on mRNA that codes for an amino acid is called a:", options: ["A. Anticodon", "B. Codon", "C. Cistron", "D. Intron"], ans: "B" },
+            { id: "q10", q: "The three-base sequence located on tRNA that pairs with mRNA is the:", options: ["A. Codon", "B. Anticodon", "C. Promoter", "D. Exon"], ans: "B" },
+            { id: "q11", q: "Which organelle serves as the site for protein translation?", options: ["A. Mitochondria", "B. Lysosome", "C. Ribosome", "D. Golgi Body"], ans: "C" },
+            { id: "q12", q: "What process converts mRNA base sequences into a polypeptide chain?", options: ["A. Replication", "B. Transcription", "C. Translation", "D. Splicing"], ans: "C" },
+            { id: "q13", q: "In DNA base pairing, Adenine (A) always pairs with:", options: ["A. Cytosine", "B. Guanine", "C. Thymine", "D. Uracil"], ans: "C" },
+            { id: "q14", q: "Cytosine (C) forms how many hydrogen bonds with Guanine (G)?", options: ["A. 1", "B. 2", "C. 3", "D. 4"], ans: "C" },
+            { id: "q15", q: "Adenine (A) forms how many hydrogen bonds with Thymine (T)?", options: ["A. 1", "B. 2", "C. 3", "D. 4"], ans: "B" },
+            { id: "q16", q: "Which type of RNA carries the genetic code from DNA out into the cytoplasm?", options: ["A. tRNA", "B. rRNA", "C. mRNA", "D. snRNA"], ans: "C" },
+            { id: "q17", q: "DNA replication is described as semi-conservative because:", options: ["A. Both strands are synthesized completely new", "B. Each new DNA molecule consists of one old strand and one new strand", "C. Only half of the cell's DNA is copied", "D. RNA is used as a permanent template"], ans: "B" },
+            { id: "q18", q: "Which enzyme unwinds and unzips the DNA double helix prior to replication?", options: ["A. DNA Ligase", "B. Helicase", "C. Polymerase", "D. Primase"], ans: "B" },
+            { id: "q19", q: "Which enzyme joins Okazaki fragments together on the lagging strand?", options: ["A. DNA Ligase", "B. Helicase", "C. RNA Polymerase", "D. Topoisomerase"], ans: "A" },
+            { id: "q20", q: "What is the universal start codon that initiates protein synthesis?", options: ["A. UAA", "B. UAG", "C. AUG", "D. UGA"], ans: "C" },
+            { id: "q21", q: "AUG codes for which specific amino acid?", options: ["A. Valine", "B. Methionine", "C. Leucine", "D. Proline"], ans: "B" },
+            { id: "q22", q: "Non-coding segments of pre-mRNA that are cut out before translation are:", options: ["A. Exons", "B. Introns", "C. Codons", "D. Promoters"], ans: "B" },
+            { id: "q23", q: "Expressed coding segments of pre-mRNA joined together after splicing are:", options: ["A. Exons", "B. Introns", "C. Anticodons", "D. Primers"], ans: "A" },
+            { id: "q24", q: "What type of bond unites individual amino acids into a polypeptide chain?", options: ["A. Hydrogen bond", "B. Peptide bond", "C. Ionic bond", "D. Phosphodiester bond"], ans: "B" },
+            { id: "q25", q: "Purines are nitrogenous bases containing a double-ring structure. They include:", options: ["A. Adenine and Guanine", "B. Thymine and Cytosine", "C. Uracil and Cytosine", "D. Adenine and Thymine"], ans: "A" },
+            { id: "q26", q: "Pyrimidines contain a single ring structure. They consist of:", options: ["A. Adenine and Guanine", "B. Cytosine, Thymine, and Uracil", "C. Guanine and Cytosine", "D. Adenine and Uracil"], ans: "B" },
+            { id: "q27", q: "The antiparallel nature of DNA strands means:", options: ["A. One strand runs 5' to 3', and the other runs 3' to 5'", "B. One strand is made of RNA, the other of DNA", "C. Both strands run in the exact same direction", "D. Strands cross over each other randomly"], ans: "A" },
+            { id: "q28", q: "Which of the following represents a stop codon during translation?", options: ["A. AUG", "B. UAA", "C. GGG", "D. CCC"], ans: "B" },
+            { id: "q29", q: "Ribosomes are composed of proteins and which nucleic acid?", options: ["A. mRNA", "B. tRNA", "C. rRNA", "D. cDNA"], ans: "C" },
+            { id: "q30", q: "Central Dogma of Molecular Biology describes genetic information flow as:", options: ["A. Protein -> RNA -> DNA", "B. DNA -> RNA -> Protein", "C. RNA -> DNA -> Protein", "D. DNA -> Protein -> RNA"], ans: "B" }
+        ];
+
+        const angryMessages = [
+            "😡 EYES ON THE SCREEN! No looking away!",
+            "⚠️ TURN BACK! I can't see your face!",
+            "❌ STOP LOOKING AROUND! Keep facing forward!",
+            "🚨 WARNING! Stay in front of the camera!"
+        ];
+
+        let questionsData = [];
+        let currentStudent = "";
+        let timerInterval = null;
+        let trackingInterval = null;
+        let secondsLeft = 900;
+        let warningCount = 0;
+        let studentAnswers = {};
+        let webcamStream = null;
+        let currentSnapshotData = "";
+        let isBotAngry = false;
+        let awayFramesCount = 0;
+        let lipSyncTimer = null;
+        let studentRecords = JSON.parse(localStorage.getItem("sir_samuel_test_results")) || [];
+
+        // SPLIT-SCREEN & MULTI-WINDOW MONITORING
+        function checkWindowSplitState() {
+            const warningOverlay = document.getElementById('split-screen-warning');
+            
+            // Checks if the width ratio is significantly smaller than the available monitor screen
+            const widthRatio = window.innerWidth / screen.availWidth;
+            const heightRatio = window.innerHeight / screen.availHeight;
+
+            // Trigger warning if window occupies less than 85% width or height (indicating split-screen)
+            if (widthRatio < 0.85 || heightRatio < 0.80) {
+                warningOverlay.classList.add('active');
+                if (document.getElementById('exam-screen').classList.contains('active')) {
+                    triggerAngryBotState();
+                }
+            } else {
+                warningOverlay.classList.remove('active');
+            }
+        }
+
+        window.addEventListener('resize', checkWindowSplitState);
+        window.addEventListener('blur', () => {
+            const warningOverlay = document.getElementById('split-screen-warning');
+            warningOverlay.classList.add('active');
+        });
+        setInterval(checkWindowSplitState, 1000);
+
+        function attemptMaximizeScreen() {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            }
+            checkWindowSplitState();
+        }
+
+        // Real-Time Eye Cursor Tracking Algorithm
+        document.addEventListener('mousemove', (e) => {
+            const bot = document.getElementById('floating-ai-bot');
+            if (bot.style.display === 'none' || !bot) return;
+
+            const eyes = [document.getElementById('eye-left'), document.getElementById('eye-right')];
+            eyes.forEach(eye => {
+                if (!eye) return;
+                const rect = eye.getBoundingClientRect();
+                const eyeX = rect.left + rect.width / 2;
+                const eyeY = rect.top + rect.height / 2;
+                
+                const angle = Math.atan2(e.clientY - eyeY, e.clientX - eyeX);
+                const distance = Math.min(4, Math.hypot(e.clientX - eyeX, e.clientY - eyeY) / 25);
+                
+                const moveX = Math.cos(angle) * distance;
+                const moveY = Math.sin(angle) * distance;
+                
+                eye.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+        });
+
+        // Trigger Bot Lip-Sync Speaking Animation
+        function triggerLipSync(durationMs) {
+            const mouth = document.getElementById('cyber-mouth');
+            if (!mouth) return;
+
+            if (lipSyncTimer) clearTimeout(lipSyncTimer);
+            mouth.classList.add('speaking');
+
+            lipSyncTimer = setTimeout(() => {
+                mouth.classList.remove('speaking');
+            }, durationMs);
+        }
+
+        // Load AI Models
+        async function loadAIModels() {
+            const statusText = document.getElementById('model-status-text');
+            try {
+                const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+                await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+                await faceapi.nets.faceLandmark64Net.loadFromUri(MODEL_URL);
+                
+                statusText.textContent = "✔ AI Cyber Vision Ready!";
+                statusText.style.color = "#16a34a";
+                document.getElementById('start-btn').disabled = false;
+            } catch (err) {
+                statusText.textContent = "✔ System Ready (Basic Mode)";
+                statusText.style.color = "#16a34a";
+                document.getElementById('start-btn').disabled = false;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAIModels();
+            checkWindowSplitState();
+        });
+
+        function prepareShuffledQuestions() {
+            questionsData = [...rawQuestionsData].sort(() => Math.random() - 0.5);
+        }
+
+        function renderQuestions() {
+            const wrapper = document.getElementById('questions-wrapper');
+            wrapper.innerHTML = "";
+            questionsData.forEach((qObj, idx) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question';
+                qDiv.id = `${qObj.id}-container`;
+
+                let optionsHtml = "";
+                qObj.options.forEach(opt => {
+                    optionsHtml += `<li><label>
+                        <input type="radio" name="${qObj.id}" value="${opt}" onchange="autoSaveAnswer('${qObj.id}', '${opt}')"> 
+                        ${opt}
+                    </label></li>`;
+                });
+
+                // Display exact sequential numbering 1, 2, 3... 30
+                qDiv.innerHTML = `<p>${idx + 1}. ${qObj.q}</p><ul class="options">${optionsHtml}</ul>`;
+                wrapper.appendChild(qDiv);
+            });
+        }
+
+        function autoSaveAnswer(qId, val) {
+            studentAnswers[qId] = val;
+        }
+
+        async function initWebcam() {
+            try {
+                webcamStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
+                const videoEl = document.getElementById('webcam-video');
+                videoEl.srcObject = webcamStream;
+            } catch (err) {
+                alert("Camera permission is required to take this proctored test!");
+            }
+        }
+
+        function captureSnapshot() {
+            const videoEl = document.getElementById('webcam-video');
+            const canvas = document.getElementById('snapshot-canvas');
+            if (webcamStream && videoEl.readyState === 4) {
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(videoEl, 0, 0, 320, 240);
+                currentSnapshotData = canvas.toDataURL('image/jpeg', 0.6);
+            }
+        }
+
+        // Real-Time Face & Head Angle Detector
+        function startFaceTracking() {
+            const videoEl = document.getElementById('webcam-video');
+
+            trackingInterval = setInterval(async () => {
+                if (!document.getElementById('exam-screen').classList.contains('active')) return;
+
+                if (videoEl.readyState === 4 && typeof faceapi !== 'undefined') {
+                    const detection = await faceapi.detectSingleFace(videoEl, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks();
+
+                    let isLookingAway = false;
+
+                    if (!detection) {
+                        isLookingAway = true; 
+                    } else {
+                        const nose = detection.landmarks.getNose()[0];
+                        const leftEye = detection.landmarks.getLeftEye()[0];
+                        const rightEye = detection.landmarks.getRightEye()[0];
+
+                        const eyeCenterX = (leftEye.x + rightEye.x) / 2;
+                        const horizontalOffset = Math.abs(nose.x - eyeCenterX);
+
+                        if (horizontalOffset > 15) {
+                            isLookingAway = true; 
+                        }
+                    }
+
+                    if (isLookingAway) {
+                        awayFramesCount++;
+                        if (awayFramesCount >= 2) {
+                            triggerAngryBotState();
+                        }
+                    } else {
+                        awayFramesCount = 0;
+                        if (isBotAngry) {
+                            resetBotToHappyState();
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        function triggerAngryBotState() {
+            const bot = document.getElementById('floating-ai-bot');
+            const bubble = document.getElementById('speech-bubble');
+
+            if (!isBotAngry) {
+                isBotAngry = true;
+                bot.classList.add('angry');
+                
+                warningCount++;
+                document.getElementById('warning-count-display').textContent = warningCount;
+            }
+
+            const randomAngry = angryMessages[Math.floor(Math.random() * angryMessages.length)];
+            bubble.textContent = randomAngry;
+            bubble.classList.add('visible');
+
+            triggerLipSync(2800);
+        }
+
+        function resetBotToHappyState() {
+            const bot = document.getElementById('floating-ai-bot');
+            const bubble = document.getElementById('speech-bubble');
+
+            isBotAngry = false;
+            bot.classList.remove('angry');
+            
+            bubble.textContent = "Thank you! Keep focusing! ⭐";
+            triggerLipSync(2000);
+
+            setTimeout(() => {
+                if (!isBotAngry) bubble.classList.remove('visible');
+            }, 2500);
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+
+            const bot = document.getElementById('floating-ai-bot');
+            bot.style.display = (screenId === 'exam-screen') ? 'block' : 'none';
+
+            if (screenId === 'exam-screen') {
+                const bubble = document.getElementById('speech-bubble');
+                bubble.textContent = "Good luck! I'm watching! 👀";
+                bubble.classList.add('visible');
+                triggerLipSync(2500);
+                setTimeout(() => { if (!isBotAngry) bubble.classList.remove('visible'); }, 3000);
+            }
+        }
+
+        function startTest() {
+            const nameInput = document.getElementById('student-name-input').value.trim();
+            if (!nameInput) {
+                alert("Please enter your name before starting!");
+                return;
+            }
+
+            // Enforce Fullscreen
+            attemptMaximizeScreen();
+
+            currentStudent = nameInput;
+            document.getElementById('display-student-name').textContent = currentStudent;
+            
+            warningCount = 0;
+            document.getElementById('warning-count-display').textContent = warningCount;
+
+            initWebcam();
+            prepareShuffledQuestions();
+            renderQuestions();
+            showScreen('exam-screen');
+            startTimer();
+            startFaceTracking();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                secondsLeft--;
+                let m = Math.floor(secondsLeft / 60);
+                let s = secondsLeft % 60;
+                document.getElementById('timer-display').textContent = 
+                    `00:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                
+                if (secondsLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitTest();
+                }
+            }, 1000);
+        }
+
+        function submitTest() {
+            clearInterval(timerInterval);
+            if (trackingInterval) clearInterval(trackingInterval);
+            captureSnapshot();
+
+            let rawScore = 0;
+            const totalQuestions = rawQuestionsData.length;
+
+            rawQuestionsData.forEach(q => {
+                const userSelected = studentAnswers[q.id] || "";
+                if (userSelected.startsWith(q.ans)) {
+                    rawScore++;
+                }
+            });
+
+            const deductionPoints = warningCount * 2;
+            const finalScore = Math.max(0, rawScore - deductionPoints);
+            const percentage = Math.round((finalScore / totalQuestions) * 100);
+
+            const record = {
+                photo: currentSnapshotData,
+                name: currentStudent,
+                warnings: warningCount,
+                deduction: deductionPoints,
+                finalScore: `${finalScore} / ${totalQuestions}`,
+                percentage: `${percentage}%`,
+                timestamp: new Date().toLocaleTimeString()
+            };
+
+            studentRecords.push(record);
+            localStorage.setItem("sir_samuel_test_results", JSON.stringify(studentRecords));
+
+            document.getElementById('result-student-name').textContent = currentStudent;
+            document.getElementById('score-display').textContent = `${finalScore} / ${totalQuestions} Marks`;
+            document.getElementById('percentage-display').textContent = `${percentage}%`;
+
+            const notice = document.getElementById('deduction-notice');
+            if (deductionPoints > 0) {
+                notice.textContent = `⚠️ Penalty Applied: -${deductionPoints} Marks (${warningCount} Warning(s) x 2 Marks)`;
+            } else {
+                notice.textContent = "✨ Excellent Behavior! Zero Deductions Applied.";
+            }
+
+            showScreen('results-screen');
+        }
+
+        function renderTeacherTable() {
+            const tableBody = document.getElementById('results-table-body');
+            tableBody.innerHTML = "";
+            
+            if (studentRecords.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;">No test submissions yet.</td></tr>`;
+                document.getElementById('total-candidates-val').textContent = "0";
+                document.getElementById('class-avg-val').textContent = "0%";
+                document.getElementById('highest-score-val').textContent = "0 / 30";
+            } else {
+                let totalPercentage = 0;
+                let highest = 0;
+
+                studentRecords.forEach(rec => {
+                    const pVal = parseInt(rec.percentage);
+                    totalPercentage += pVal;
+                    if (pVal > highest) highest = pVal;
+
+                    tableBody.innerHTML += `<tr>
+                        <td><img src="${rec.photo || 'https://via.placeholder.com/45'}" class="student-thumb" alt="Photo"></td>
+                        <td><strong>${rec.name}</strong></td>
+                        <td style="color:#dc2626; font-weight:bold;">${rec.warnings || 0}</td>
+                        <td style="color:#dc2626;">-${rec.deduction || 0}</td>
+                        <td>${rec.finalScore}</td>
+                        <td><strong>${rec.percentage}</strong></td>
+                        <td>${rec.timestamp}</td>
+                    </tr>`;
+                });
+
+                document.getElementById('total-candidates-val').textContent = studentRecords.length;
+                document.getElementById('class-avg-val').textContent = `${Math.round(totalPercentage / studentRecords.length)}%`;
+                document.getElementById('highest-score-val').textContent = `${highest}%`;
+            }
+        }
+
+        function showTeacherDashboard() {
+            const passcode = prompt("Enter Teacher Passcode:");
+            if (passcode === "Kontevi112233") { 
+                renderTeacherTable();
+                showScreen('teacher-screen');
+            } else if (passcode !== null) {
+                alert("Incorrect Passcode!");
+            }
+        }
+
+        function exportToCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,Student Name,Warnings,Deductions,Final Score,Percentage,Time\n";
+            studentRecords.forEach(rec => {
+                csvContent += `"${rec.name}",${rec.warnings || 0},-${rec.deduction || 0},"${rec.finalScore}","${rec.percentage}","${rec.timestamp}"\n`;
+            });
+            const link = document.createElement("a");
+            link.setAttribute("href", encodeURI(csvContent));
+            link.setAttribute("download", `biology_trial_results.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function clearDashboardData() {
+            if (confirm("Clear all student submissions?")) {
+                studentRecords = [];
+                localStorage.removeItem("sir_samuel_test_results");
+                renderTeacherTable();
+            }
+        }
+
+        function resetToLogin() {
+            location.reload();
+        }
+    </script>
+</body>
+</html>
